@@ -86,7 +86,12 @@ module TestAuthHelpers
     session_record, plaintext = UserSession.create_for!(user: user, request: request_obj)
     if is_a?(ActionDispatch::SystemTestCase)
       visit "/" if page.current_url.blank? || page.current_url == "about:blank"
-      page.driver.set_cookie(ApplicationController::AUTH_COOKIE.to_s, plaintext)
+      page.driver.current_page.cookies.set(
+        name: ApplicationController::AUTH_COOKIE.to_s,
+        value: plaintext,
+        domain: URI(page.current_url).host,
+        path: "/"
+      )
     else
       cookies[ApplicationController::AUTH_COOKIE] = plaintext
     end

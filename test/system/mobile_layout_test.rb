@@ -63,6 +63,6 @@ class MobileLayoutTest < ApplicationSystemTestCase
   end
 
   def cdp(method, **params)
-    page.driver.browser.page.command(method, **params)
+    page.driver.current_page.command(method, **params)
   end
 end

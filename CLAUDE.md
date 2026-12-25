@@ -120,6 +120,7 @@ For testing against PostgreSQL (matches production environment):
 - Configuration via `config/settings.yml` and environment-specific files
 - FOP binary path must be configured for PDF generation
 - Payment URL template for invoice tokens
+- `epc_qr.countries` — customer countries whose invoice PDFs carry an EPC (SEPA transfer) QR code, built by `app/services/epc_qr_code.rb`
 
 ### Deployment
 - Production runs Apache 2.4 on `*:443` as a TLS-terminating reverse proxy in front of Puma listening on `127.0.0.1:3000`. Apache proxies dynamic requests and serves precompiled assets (`/assets`, root favicons, `robots.txt`) directly from `/srv/abt/public` via explicit `ProxyPass !` exclusions. Both Puma and the Solid Queue jobs worker run as systemd **user** units under the `abt` user. Unit files live in `deploy/systemd/`; the Apache include and vhost template live in `deploy/apache/`. `bin/production-update` installs/refreshes the unit symlinks on every deploy. Production Ruby is not the distro package: `bin/production-update` builds the `.tool-versions` Ruby with the `deploy/ruby-build` submodule (bumped by Dependabot) into `~/.local/share/abt-ruby/<version>`, and the units exec `~/.local/share/abt-ruby/current/bin/bundle`. See `docs/production-update.md#ruby`.

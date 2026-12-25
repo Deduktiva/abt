@@ -81,3 +81,6 @@ gem "countries", "~> 8.1"
 
 # EU VIES VAT ID lookup (SOAP), syntax + checksum validation per country.
 gem "valvat", "~> 2.0"
+
+# QR matrix for the EPC payment code on invoice PDFs (rendered as SVG by FOP).
+gem "rqrcode_core", "~> 2.0"

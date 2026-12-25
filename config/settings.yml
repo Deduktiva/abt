@@ -8,6 +8,12 @@ payments:
 #  public_url: 'https://pay.deduktiva.com/p/%token%'
   public_url: ''
 
+epc_qr:
+  # Customer countries (ISO 3166-1 alpha-2) whose invoices carry an EPC QR
+  # code for the SEPA transfer. Limited to countries where the major banking
+  # apps scan it; SEPA membership alone is not enough. Empty list disables it.
+  countries: ['AT', 'DE', 'BE', 'FI']
+
 customer_portal:
   # Separate public hostname for the customer portal page. Leave
   # blank to disable the public flow (no route is mounted). In production set

@@ -74,4 +74,23 @@ class InvoiceRendererTest < ActiveSupport::TestCase
     pdf = InvoiceRenderer.new(@invoice, @issuer).render
     assert pdf.start_with?("%PDF"), "expected a PDF (got #{pdf[0, 16].inspect})"
   end
+
+  test "emits an EPC QR code for a customer country on the list" do
+    @invoice.update_columns(customer_country_iso2: "AT", sum_total: 60.5)
+    xml = InvoiceRenderer.new(@invoice, @issuer).emit_xml(nil)
+    assert_match %r{<epc-qr size="\d+" path="M[^"]+"/>}, xml
+  end
+
+  test "omits the EPC QR code for a customer country outside the list" do
+    @invoice.update_columns(customer_country_iso2: "NL", sum_total: 60.5)
+    xml = InvoiceRenderer.new(@invoice, @issuer).emit_xml(nil)
+    assert_no_match %r{epc-qr}, xml
+  end
+
+  test "renders a PDF with an EPC QR code (FOP smoke)" do
+    @invoice.update_columns(customer_country_iso2: "AT", sum_total: 60.5)
+    renderer = InvoiceRenderer.new(@invoice, @issuer)
+    assert_match %r{<epc-qr }, renderer.emit_xml(nil)
+    assert renderer.render.start_with?("%PDF"), "expected a PDF"
+  end
 end

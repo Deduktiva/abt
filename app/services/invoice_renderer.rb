@@ -83,6 +83,9 @@ class InvoiceRenderer
 
       xml_root.tag! "payment-url", payment_url
 
+      epc_qr = EpcQrCode.for_invoice(@invoice, @issuer, reference: @invoice.document_number.presence || "NOT-YET-ASSIGNED")
+      xml_root.tag! "epc-qr", size: epc_qr.size, path: epc_qr.svg_path if epc_qr
+
       xml_root.items do |xml_items|
         @invoice.invoice_lines.each do |line|
           if line.type == "text"

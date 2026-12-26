@@ -9,6 +9,8 @@
 
     <!-- Payment box: online payment link plus wire transfer details -->
     <xsl:template name="payment-instructions">
+        <xsl:param name="second-column-left" select="'8.75cm'"/>
+        <xsl:param name="second-column-width" select="'7cm'"/>
         <xsl:if test="/document/payment-url != ''">
             <fo:block>
                 <fo:inline font-weight="600">
@@ -54,7 +56,7 @@
                     <xsl:value-of select="/document/issuer/bankaccount/bic" />
                 </fo:block>
             </fo:block-container>
-            <fo:block-container left="8.75cm" top="0mm" width="7cm" position="absolute">
+            <fo:block-container left="{$second-column-left}" top="0mm" width="{$second-column-width}" position="absolute">
                 <fo:block>
                     <fo:inline font-family="{$font-name-display}">
                         <xsl:choose>
@@ -81,6 +83,25 @@
             <xsl:choose>
                 <xsl:when test="/document/language = 'de'">Bei Überweisungen von außerhalb des SEPA-Raums stellen Sie bitte sicher, dass der vollständige Betrag auf unserem Konto einlangt.</xsl:when>
                 <xsl:otherwise>For transfers from outside the SEPA region, please ensure the full amount reaches our account.</xsl:otherwise>
+            </xsl:choose>
+        </fo:block>
+    </xsl:template>
+
+    <!-- EPC QR code (SEPA credit transfer); path data is emitted by EpcQrCode -->
+    <xsl:template match="/document/epc-qr">
+        <fo:block text-align="end" line-height="0">
+            <fo:instream-foreign-object content-width="2.5cm" content-height="2.5cm">
+                <svg:svg xmlns:svg="http://www.w3.org/2000/svg"
+                         viewBox="0 0 {@size} {@size}" width="{@size}" height="{@size}"
+                         shape-rendering="crispEdges">
+                    <svg:path d="{@path}" fill="black"/>
+                </svg:svg>
+            </fo:instream-foreign-object>
+        </fo:block>
+        <fo:block text-align="end" font-size="7pt" line-height="8pt">
+            <xsl:choose>
+                <xsl:when test="/document/language = 'de'">Mit Banking-App scannen</xsl:when>
+                <xsl:otherwise>Scan with banking app</xsl:otherwise>
             </xsl:choose>
         </fo:block>
     </xsl:template>
@@ -523,7 +544,30 @@
                     <fo:block-container space-before.optimum="0.5cm" space-before.minimum="0.5cm" space-before.maximum="1cm" line-height="120%" page-break-inside="avoid">
                         <fo:block-container
                                 border-color="black" border-style="solid" border-width="0.13mm" padding="0.6mm">
-                            <xsl:call-template name="payment-instructions"/>
+                            <xsl:choose>
+                                <xsl:when test="/document/epc-qr">
+                                    <fo:table table-layout="fixed" width="100%">
+                                        <fo:table-column column-width="proportional-column-width(1)"/>
+                                        <fo:table-column column-width="2.6cm"/>
+                                        <fo:table-body>
+                                            <fo:table-row>
+                                                <fo:table-cell>
+                                                    <xsl:call-template name="payment-instructions">
+                                                        <xsl:with-param name="second-column-left" select="'6cm'"/>
+                                                        <xsl:with-param name="second-column-width" select="'8.3cm'"/>
+                                                    </xsl:call-template>
+                                                </fo:table-cell>
+                                                <fo:table-cell display-align="center">
+                                                    <xsl:apply-templates select="/document/epc-qr"/>
+                                                </fo:table-cell>
+                                            </fo:table-row>
+                                        </fo:table-body>
+                                    </fo:table>
+                                </xsl:when>
+                                <xsl:otherwise>
+                                    <xsl:call-template name="payment-instructions"/>
+                                </xsl:otherwise>
+                            </xsl:choose>
                         </fo:block-container>
 
                         <fo:block space-before.optimum="0.5cm" space-before.minimum="0.5cm" space-before.maximum="1cm" text-align="justify" font-size="8pt" line-height="10pt">

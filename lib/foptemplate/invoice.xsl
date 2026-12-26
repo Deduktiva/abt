@@ -7,6 +7,84 @@
     <xsl:import href="document_base.xsl"/>
 
 
+    <!-- Payment box: online payment link plus wire transfer details -->
+    <xsl:template name="payment-instructions">
+        <xsl:if test="/document/payment-url != ''">
+            <fo:block>
+                <fo:inline font-weight="600">
+                    <xsl:choose>
+                        <xsl:when test="/document/language = 'de'">Online-Zahlung:</xsl:when>
+                        <xsl:otherwise>Online payment:</xsl:otherwise>
+                    </xsl:choose>
+                    <xsl:text> </xsl:text>
+                </fo:inline>
+                <fo:basic-link color="blue" external-destination="{/document/payment-url}"><xsl:value-of select="/document/payment-url" /></fo:basic-link>
+            </fo:block>
+        </xsl:if>
+        <fo:block>
+            <xsl:choose>
+                <xsl:when test="/document/language = 'de'">Zahlungsanweisungen für</xsl:when>
+                <xsl:otherwise>Payment instructions for</xsl:otherwise>
+            </xsl:choose>
+            <xsl:text> </xsl:text>
+            <fo:inline font-weight="600">
+                <xsl:choose>
+                    <xsl:when test="/document/language = 'de'">Überweisung:</xsl:when>
+                    <xsl:otherwise>Wire transfer:</xsl:otherwise>
+                </xsl:choose>
+            </fo:inline>
+        </fo:block>
+        <fo:block-container height="1.1cm">
+            <fo:block-container left="0cm" top="0mm" width="7cm" position="absolute">
+                <fo:block>
+                    <fo:inline font-family="{$font-name-display}">
+                        <xsl:choose>
+                            <xsl:when test="/document/language = 'de'">Bank:</xsl:when>
+                            <xsl:otherwise>Bank:</xsl:otherwise>
+                        </xsl:choose>
+                        <xsl:text> </xsl:text>
+                    </fo:inline>
+                    <xsl:value-of select="/document/issuer/bankaccount/bank" />
+                </fo:block>
+                <fo:block>
+                    <fo:inline font-family="{$font-name-display}">
+                        BIC:
+                        <xsl:text> </xsl:text>
+                    </fo:inline>
+                    <xsl:value-of select="/document/issuer/bankaccount/bic" />
+                </fo:block>
+            </fo:block-container>
+            <fo:block-container left="8.75cm" top="0mm" width="7cm" position="absolute">
+                <fo:block>
+                    <fo:inline font-family="{$font-name-display}">
+                        <xsl:choose>
+                            <xsl:when test="/document/language = 'de'">Kontoinhaber:</xsl:when>
+                            <xsl:otherwise>Account Name:</xsl:otherwise>
+                        </xsl:choose>
+                        <xsl:text> </xsl:text>
+                    </fo:inline>
+                    <xsl:value-of select="/document/issuer/legal-name" />
+                </fo:block>
+                <fo:block>
+                    <fo:inline font-family="{$font-name-display}">
+                        <xsl:choose>
+                            <xsl:when test="/document/language = 'de'">Kontonummer:</xsl:when>
+                            <xsl:otherwise>Account No:</xsl:otherwise>
+                        </xsl:choose>
+                        <xsl:text> </xsl:text>
+                    </fo:inline>
+                    <xsl:value-of select="/document/issuer/bankaccount/number" />
+                </fo:block>
+            </fo:block-container>
+        </fo:block-container>
+        <fo:block>
+            <xsl:choose>
+                <xsl:when test="/document/language = 'de'">Bei Überweisungen von außerhalb des SEPA-Raums stellen Sie bitte sicher, dass der vollständige Betrag auf unserem Konto einlangt.</xsl:when>
+                <xsl:otherwise>For transfers from outside the SEPA region, please ensure the full amount reaches our account.</xsl:otherwise>
+            </xsl:choose>
+        </fo:block>
+    </xsl:template>
+
     <!-- Line item templates -->
     <xsl:template match="/document/items/item">
         <fo:table-body keep-together.within-page="always">
@@ -445,80 +523,7 @@
                     <fo:block-container space-before.optimum="0.5cm" space-before.minimum="0.5cm" space-before.maximum="1cm" line-height="120%" page-break-inside="avoid">
                         <fo:block-container
                                 border-color="black" border-style="solid" border-width="0.13mm" padding="0.6mm">
-                            <xsl:if test="/document/payment-url != ''">
-                                <fo:block>
-                                    <fo:inline font-weight="600">
-                                        <xsl:choose>
-                                            <xsl:when test="/document/language = 'de'">Online-Zahlung:</xsl:when>
-                                            <xsl:otherwise>Online payment:</xsl:otherwise>
-                                        </xsl:choose>
-                                        <xsl:text> </xsl:text>
-                                    </fo:inline>
-                                    <fo:basic-link color="blue" external-destination="{/document/payment-url}"><xsl:value-of select="/document/payment-url" /></fo:basic-link>
-                                </fo:block>
-                            </xsl:if>
-                            <fo:block>
-                                <xsl:choose>
-                                    <xsl:when test="/document/language = 'de'">Zahlungsanweisungen für</xsl:when>
-                                    <xsl:otherwise>Payment instructions for</xsl:otherwise>
-                                </xsl:choose>
-                                <xsl:text> </xsl:text>
-                                <fo:inline font-weight="600">
-                                    <xsl:choose>
-                                        <xsl:when test="/document/language = 'de'">Überweisung:</xsl:when>
-                                        <xsl:otherwise>Wire transfer:</xsl:otherwise>
-                                    </xsl:choose>
-                                </fo:inline>
-                            </fo:block>
-                            <fo:block-container height="1.1cm">
-                                <fo:block-container left="0cm" top="0mm" width="7cm" position="absolute">
-                                    <fo:block>
-                                        <fo:inline font-family="{$font-name-display}">
-                                            <xsl:choose>
-                                                <xsl:when test="/document/language = 'de'">Bank:</xsl:when>
-                                                <xsl:otherwise>Bank:</xsl:otherwise>
-                                            </xsl:choose>
-                                            <xsl:text> </xsl:text>
-                                        </fo:inline>
-                                        <xsl:value-of select="/document/issuer/bankaccount/bank" />
-                                    </fo:block>
-                                    <fo:block>
-                                        <fo:inline font-family="{$font-name-display}">
-                                            BIC:
-                                            <xsl:text> </xsl:text>
-                                        </fo:inline>
-                                        <xsl:value-of select="/document/issuer/bankaccount/bic" />
-                                    </fo:block>
-                                </fo:block-container>
-                                <fo:block-container left="8.75cm" top="0mm" width="7cm" position="absolute">
-                                    <fo:block>
-                                        <fo:inline font-family="{$font-name-display}">
-                                            <xsl:choose>
-                                                <xsl:when test="/document/language = 'de'">Kontoinhaber:</xsl:when>
-                                                <xsl:otherwise>Account Name:</xsl:otherwise>
-                                            </xsl:choose>
-                                            <xsl:text> </xsl:text>
-                                        </fo:inline>
-                                        <xsl:value-of select="/document/issuer/legal-name" />
-                                    </fo:block>
-                                    <fo:block>
-                                        <fo:inline font-family="{$font-name-display}">
-                                            <xsl:choose>
-                                                <xsl:when test="/document/language = 'de'">Kontonummer:</xsl:when>
-                                                <xsl:otherwise>Account No:</xsl:otherwise>
-                                            </xsl:choose>
-                                            <xsl:text> </xsl:text>
-                                        </fo:inline>
-                                        <xsl:value-of select="/document/issuer/bankaccount/number" />
-                                    </fo:block>
-                                </fo:block-container>
-                            </fo:block-container>
-                            <fo:block>
-                                <xsl:choose>
-                                    <xsl:when test="/document/language = 'de'">Bei Überweisungen von außerhalb des SEPA-Raums stellen Sie bitte sicher, dass der vollständige Betrag auf unserem Konto einlangt.</xsl:when>
-                                    <xsl:otherwise>For transfers from outside the SEPA region, please ensure the full amount reaches our account.</xsl:otherwise>
-                                </xsl:choose>
-                            </fo:block>
+                            <xsl:call-template name="payment-instructions"/>
                         </fo:block-container>
 
                         <fo:block space-before.optimum="0.5cm" space-before.minimum="0.5cm" space-before.maximum="1cm" text-align="justify" font-size="8pt" line-height="10pt">
